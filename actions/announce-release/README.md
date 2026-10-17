@@ -22,7 +22,7 @@ Add it as a step **after** the step that creates the GitHub release:
           generate_release_notes: true
 
       - name: Announce release in org discussions and on utplsql.github.io
-        uses: utPLSQL/.github/actions/announce-release@v1
+        uses: utPLSQL/.github/actions/announce-release@main
         with:
           project-name: utPLSQL-cli
           tag: v${{ inputs.release_version }}
@@ -64,5 +64,4 @@ The scripts can also be run outside of the action, they are configured with envi
 * `publish_site_post.sh` - creates and pushes the website post,
 * `lib.sh` - loads the release data with `gh release view`.
 
-Callers should pin the action to the major version tag (`@v1`). The tag is moved forward for backward-compatible
-changes and a new major tag is created for breaking changes.
+Pin callers to a tag (for example `@v1`) once the action has been released, to be protected from changes.

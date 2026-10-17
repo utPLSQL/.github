@@ -55,6 +55,17 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Warn about skipped announcements
+      if: inputs.discussion-token == '' || inputs.site-token == ''
+      shell: bash
+      env:
+        NO_DISCUSSION_TOKEN: ${{ inputs.discussion-token == '' }}
+        NO_SITE_TOKEN: ${{ inputs.site-token == '' }}
+      run: |
+        [[ "${NO_DISCUSSION_TOKEN}" == "true" ]] && echo "::warning::discussion-token is empty, the release is NOT announced in the discussions. Is the secret available to this repository?"
+        [[ "${NO_SITE_TOKEN}" == "true" ]] && echo "::warning::site-token is empty, the release post is NOT published on the website. Is the secret available to this repository?"
+        exit 0
+
     - name: Post announcement to discussions
       if: inputs.discussion-token != ''
       shell: bash
@@ -66,7 +77,7 @@ runs:
         RELEASE_REPO: ${{ inputs.repository }}
         DISCUSSION_REPO: ${{ inputs.discussion-repository }}
         DISCUSSION_CATEGORY: ${{ inputs.discussion-category }}
-      run: ${{ github.action_path }}/post_discussion.sh
+      run: bash "${{ github.action_path }}/post_discussion.sh"
 
     - name: Publish release post to the website
       if: inputs.site-token != ''
@@ -80,4 +91,4 @@ runs:
         RELEASE_REPO: ${{ inputs.repository }}
         SITE_REPO: ${{ inputs.site-repository }}
         SITE_BRANCH: ${{ inputs.site-branch }}
-      run: ${{ github.action_path }}/publish_site_post.sh
+      run: bash "${{ github.action_path }}/publish_site_post.sh"
