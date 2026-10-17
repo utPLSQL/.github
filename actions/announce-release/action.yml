@@ -1,0 +1,83 @@
+name: Announce release
+description: >
+  Announces a GitHub release of a utPLSQL project: posts to the organization's Announcements discussions
+  and, optionally, publishes a release post on the utPLSQL website.
+  Release notes are read from the GitHub release, so the release must exist when the action runs.
+
+inputs:
+  project-name:
+    description: Display name of the released project, e.g. `utPLSQL-cli`. Used in titles.
+    required: true
+  tag:
+    description: Tag of the GitHub release to announce, e.g. `v3.2.6`.
+    required: true
+  repository:
+    description: Repository (owner/name) that owns the release.
+    required: false
+    default: ${{ github.repository }}
+  github-token:
+    description: Token used to read the release notes.
+    required: false
+    default: ${{ github.token }}
+  discussion-token:
+    description: >
+      Token allowed to create discussions in the discussions repository (e.g. a PAT with `write:discussion`).
+      When empty, nothing is posted to the discussions.
+    required: false
+    default: ""
+  discussion-repository:
+    description: Repository (owner/name) holding the discussions.
+    required: false
+    default: utPLSQL/.github
+  discussion-category:
+    description: Name of the discussion category to post to.
+    required: false
+    default: Announcements
+  site-token:
+    description: Token with write access to the website repository. When empty, no website post is published.
+    required: false
+    default: ""
+  site-category:
+    description: >
+      Website category of the project, e.g. `utplsql-core`, `utplsql-cli`, `utplsql-maven-plugin`, `utplsql-java-api`.
+      Required when `site-token` is given.
+    required: false
+    default: ""
+  site-repository:
+    description: Repository (owner/name) of the website.
+    required: false
+    default: utPLSQL/utPLSQL.github.io
+  site-branch:
+    description: Branch of the website repository to push the post to.
+    required: false
+    default: main
+
+runs:
+  using: composite
+  steps:
+    - name: Post announcement to discussions
+      if: inputs.discussion-token != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.discussion-token }}
+        READ_TOKEN: ${{ inputs.github-token }}
+        PROJECT_NAME: ${{ inputs.project-name }}
+        RELEASE_TAG: ${{ inputs.tag }}
+        RELEASE_REPO: ${{ inputs.repository }}
+        DISCUSSION_REPO: ${{ inputs.discussion-repository }}
+        DISCUSSION_CATEGORY: ${{ inputs.discussion-category }}
+      run: ${{ github.action_path }}/post_discussion.sh
+
+    - name: Publish release post to the website
+      if: inputs.site-token != ''
+      shell: bash
+      env:
+        API_TOKEN_GITHUB: ${{ inputs.site-token }}
+        READ_TOKEN: ${{ inputs.github-token }}
+        PROJECT_NAME: ${{ inputs.project-name }}
+        SITE_CATEGORY: ${{ inputs.site-category }}
+        RELEASE_TAG: ${{ inputs.tag }}
+        RELEASE_REPO: ${{ inputs.repository }}
+        SITE_REPO: ${{ inputs.site-repository }}
+        SITE_BRANCH: ${{ inputs.site-branch }}
+      run: ${{ github.action_path }}/publish_site_post.sh
