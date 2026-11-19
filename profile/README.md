@@ -1,7 +1,7 @@
 <p style="text-align: center;">
   <img src="https://raw.githubusercontent.com/utPLSQL/utPLSQL-logo/main/utPLSQL-testing-framework-transparent_small_background.png" alt="utPLSQL — Unit Testing Framework for Oracle PL/SQL" width="600">
   <br>
-  <a href="https://www.utplsql.org/sponsors.html"><img src="https://img.shields.io/badge/Sponsor-utPLSQL-ea4aaa?logo=githubsponsors" alt="Sponsor utPLSQL"></a>
+  <a href="https://www.utplsql.org/sponsorship.html"><img src="https://img.shields.io/badge/Sponsor-utPLSQL-ea4aaa?logo=githubsponsors" alt="Sponsor utPLSQL"></a>
 </p>
 
 <!--start-include-in-doc-about-->
